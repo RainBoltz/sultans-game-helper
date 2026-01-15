@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>蘇丹的遊戲 - 攻略查詢</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-bg: #1a1a2e;
+      --secondary-bg: #16213e;
+      --card-bg: #0f3460;
+      --accent: #e94560;
+      --accent-light: #ff6b6b;
+      --text-primary: #eaeaea;
+      --text-secondary: #a0a0a0;
+      --gold: #ffd700;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --safe-area-top: env(safe-area-inset-top, 0px);
+      --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--primary-bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      padding-top: var(--safe-area-top);
+      padding-bottom: var(--safe-area-bottom);
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(180deg, var(--primary-bg) 0%, var(--secondary-bg) 100%);
+      padding: calc(var(--safe-area-top) + 12px) 16px 16px;
+      border-bottom: 1px solid rgba(233, 69, 96, 0.3);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--accent-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .search-container {
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 14px 48px 14px 16px;
+      font-size: 1rem;
+      font-family: inherit;
+      border: 2px solid rgba(233, 69, 96, 0.3);
+      border-radius: 12px;
+      background: var(--secondary-bg);
+      color: var(--text-primary);
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 20px rgba(233, 69, 96, 0.2);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: var(--accent);
+      border-radius: 50%;
+      color: white;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .clear-btn.visible {
+      display: flex;
+    }
+
+    .clear-btn:active {
+      transform: translateY(-50%) scale(0.9);
+    }
+
+    /* Stats bar */
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      background: var(--secondary-bg);
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .stats-bar .count {
+      color: var(--accent-light);
+      font-weight: 500;
+    }
+
+    /* Main content */
+    .main-content {
+      padding: 12px 16px;
+      padding-bottom: calc(var(--safe-area-bottom) + 24px);
+    }
+
+    /* Event cards */
+    .event-card {
+      background: linear-gradient(145deg, var(--card-bg) 0%, var(--secondary-bg) 100%);
+      border-radius: 16px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(233, 69, 96, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    .event-card.hidden {
+      display: none;
+    }
+
+    .event-card:active {
+      transform: scale(0.98);
+    }
+
+    .event-header {
+      padding: 16px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .event-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background: var(--accent);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-right: 12px;
+      flex-shrink: 0;
+    }
+
+    .event-title-wrap {
+      display: flex;
+      align-items: center;
+      flex: 1;
+    }
+
+    .event-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .expand-icon {
+      font-size: 1.2rem;
+      color: var(--text-secondary);
+      transition: transform 0.3s ease;
+      flex-shrink: 0;
+      margin-left: 8px;
+    }
+
+    .event-card.expanded .expand-icon {
+      transform: rotate(180deg);
+    }
+
+    .event-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+    }
+
+    .event-card.expanded .event-content {
+      max-height: 2000px;
+    }
+
+    .event-inner {
+      padding: 0 16px 16px;
+    }
+
+    .event-description {
+      background: rgba(0, 0, 0, 0.2);
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      border-left: 3px solid var(--accent);
+    }
+
+    .event-condition {
+      background: rgba(255, 215, 0, 0.1);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      color: var(--gold);
+      border: 1px solid rgba(255, 215, 0, 0.3);
+    }
+
+    /* Options table */
+    .options-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 8px;
+    }
+
+    .option-row {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 10px;
+    }
+
+    .option-row td {
+      padding: 12px;
+    }
+
+    .option-row td:first-child {
+      border-radius: 10px 0 0 10px;
+      font-weight: 500;
+      color: var(--accent-light);
+      width: 40%;
+      vertical-align: top;
+    }
+
+    .option-row td:last-child {
+      border-radius: 0 10px 10px 0;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    /* Result badges */
+    .result-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      margin: 2px 4px 2px 0;
+      white-space: nowrap;
+    }
+
+    .badge-gold { background: rgba(255, 215, 0, 0.2); color: var(--gold); }
+    .badge-green { background: rgba(74, 222, 128, 0.2); color: var(--success); }
+    .badge-red { background: rgba(233, 69, 96, 0.2); color: var(--accent-light); }
+    .badge-blue { background: rgba(96, 165, 250, 0.2); color: #60a5fa; }
+    .badge-purple { background: rgba(192, 132, 252, 0.2); color: #c084fc; }
+
+    /* Highlight search */
+    .highlight {
+      background: rgba(233, 69, 96, 0.4);
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+
+    /* No results */
+    .no-results {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-secondary);
+    }
+
+    .no-results-icon {
+      font-size: 3rem;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    /* Info section */
+    .info-section {
+      background: linear-gradient(145deg, var(--card-bg) 0%, var(--secondary-bg) 100%);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(233, 69, 96, 0.2);
+    }
+
+    .info-section h2 {
+      font-size: 1rem;
+      color: var(--gold);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-section ul {
+      list-style: none;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.8;
+    }
+
+    .info-section li::before {
+      content: "•";
+      color: var(--accent);
+      margin-right: 8px;
+    }
+
+    /* Tips toggle */
+    .tips-toggle {
+      text-align: center;
+      padding: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tips-toggle button {
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent-light);
+      padding: 8px 20px;
+      border-radius: 20px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .tips-toggle button:active {
+      background: var(--accent);
+      color: white;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--primary-bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    /* Animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .event-card {
+      animation: fadeIn 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1>蘇丹的遊戲 - 隨機事件攻略</h1>
+    <div class="search-container">
+      <input type="text" class="search-input" placeholder="搜尋事件名稱、選項、結果..." id="searchInput" autocomplete="off">
+      <button class="clear-btn" id="clearBtn">&times;</button>
+    </div>
+  </header>
+
+  <div class="stats-bar">
+    <span>顯示 <span class="count" id="visibleCount">39</span> / 39 個事件</span>
+    <span>最多觸發 39 次</span>
+  </div>
+
+  <main class="main-content">
+    <div class="tips-toggle">
+      <button id="tipsToggle">顯示遊戲機制說明</button>
+    </div>
+
+    <div class="info-section" id="infoSection" style="display: none;">
+      <h2>📋 詳細機制</h2>
+      <ul>
+        <li><strong>觸發條件</strong>：聲望彈窗計數器 ≥6 時，於每天早上出現</li>
+        <li><strong>治理家業 / 書店營業 / 淘書</strong>：計數器 +1</li>
+        <li><strong>權力的遊戲</strong>：計數器 +2</li>
+        <li><strong>浴場裡的消息</strong>：計數器 +5</li>
+        <li><strong>次數上限</strong>：最多觸發 39 次</li>
+      </ul>
+    </div>
+
+    <div id="eventsContainer"></div>
+
+    <div class="no-results" id="noResults" style="display: none;">
+      <div class="no-results-icon">🔍</div>
+      <div>找不到符合的事件</div>
+      <div style="margin-top: 8px; font-size: 0.9rem;">試試其他關鍵字</div>
+    </div>
+  </main>
+
+  <script>
+    // Event data
+    const events = [
+      {
+        id: 1,
+        title: "偷盜的僕人",
+        description: "在厄運降臨的時候，你和妻子就遣散了大部分僕人，避免這場殘酷的遊戲波及他們。可惜，並非人人都完全領受你們的善意，其中一個人偷走了一筆錢……好在他剛準備花掉就被抓住了。",
+        options: [
+          { choice: "這錢是我給他的", result: "善名+1，惡名-1" },
+          { choice: "就用他的身體來抵罪吧", result: "獲得「等死的奴隸」（可消除石殺戮卡或石縱欲卡）" },
+          { choice: "留下錢，讓他滾", result: "獲得 3 金幣" }
+        ]
+      },
+      {
+        id: 2,
+        title: "欠錢的朋友",
+        description: "之前，在你還風光的時候，借給過朋友一筆錢，現在，到了你困難的時候，他卻找出種種理由推脫……而他新買的寶石戒指在你面前晃動，格外礙眼。",
+        options: [
+          { choice: "憤怒地轉身離去", result: "獲得青銅秘密" },
+          { choice: "找機會敲他悶棍", result: "獲得「背叛的朋友」（可觸發後續儀式）" },
+          { choice: "在宮廷上羞辱他", result: "權勢+1，惡名+1" },
+          { choice: "免了他的債", result: "權勢+1，善名+1" }
+        ]
+      },
+      {
+        id: 3,
+        title: "打老婆的鄰居",
+        description: "你的鄰居——一個什麼都要和你攀比的蠢貨——打腫了他自己老婆的臉，就為了警告她不要和你這種「用巫術卡牌與女人通姦的髒東西」說話。",
+        options: [
+          { choice: "滿足他的幻想", result: "開啟儀式（可消除石縱欲卡），權勢+1，妻子的不滿+1" },
+          { choice: "教訓他一頓", result: "俠名+1" },
+          { choice: "置之不理", result: "惡名+1，善名-1" },
+          { choice: "只是女人？", result: "開啟儀式（可消除石縱欲卡），俠名+1" }
+        ]
+      },
+      {
+        id: 4,
+        title: "賊人之手",
+        description: "梅姬有一件心愛的珠寶遭竊了，會是誰做的？",
+        condition: "手牌中有快腳和小圓才會觸發",
+        options: [
+          { choice: "女僕小圓", result: "獲得妻子的不滿" },
+          { choice: "跑腿的快腳", result: "獲得青銅洞察" },
+          { choice: "貴族友人", result: "獲得 3 金幣" }
+        ]
+      },
+      {
+        id: 5,
+        title: "讀書人",
+        description: "有幾個過去與你在同一間學堂讀書的朋友聚在你家，幾杯酒過後，大家討論起當年就曾引發爭論的話題：到底是什麼讓人區別於動物呢？",
+        options: [
+          { choice: "靈魂", result: "靈視+1，獲得銀色預兆" },
+          { choice: "智識", result: "獲得銀色洞察" },
+          { choice: "身體", result: "靈視-1，獲得銀色戰術" },
+          { choice: "神性", result: "靈視+1，獲得銀色秘氛" }
+        ]
+      },
+      {
+        id: 6,
+        title: "祖傳的……",
+        description: "有個人突然來找你，給你看了一包古舊的東西，號稱這些都是你祖上留下的寶貝，現在他要你花錢買回去……",
+        options: [
+          { choice: "我全要了", result: "花費 10 金幣，獲得「巨大寶石項鏈」，可消除不高於青銅的奢靡卡" },
+          { choice: "我只要最好的", result: "花費 3 金幣，權勢+1" },
+          { choice: "你這個小偷", result: "獲得 5 金幣，惡名+1，俠名-1" },
+          { choice: "不，我看不上", result: "事件結束" }
+        ]
+      },
+      {
+        id: 7,
+        title: "妻子的夢",
+        description: "今天早上，梅姬顯得十分苦悶，她說自己做了一個噩夢。夢裡她站在一條小船上，身邊有一隻狗、一條繩索、以及一支豎笛……",
+        options: [
+          { choice: "是吉夢", result: "獲得「幸福感」" },
+          { choice: "是凶夢", result: "梅姬激情+1" },
+          { choice: "是自省夢", result: "靈視+1" },
+          { choice: "你睡糊塗了", result: "靈視-1，獲得妻子的不滿" }
+        ]
+      },
+      {
+        id: 8,
+        title: "以神之名",
+        description: "有人在你家門口敲鑼打鼓，大聲唱聖歌。你一開門，就有一群孩子向你潑灑白色花朵，還衝你高喊「萬歲」和「謝謝」。在你搞清楚到底是怎麼回事以前，他們扯出了「為純淨之子出力」的募捐橫幅……",
+        options: [
+          { choice: "捐一大筆", result: "花費 10 金幣，虔信+1，權勢+1，善名+1，獲得金色預兆，可折斷青銅以下奢靡卡" },
+          { choice: "多少捐點", result: "花費 3 金幣，獲得銅預兆，虔信+1" },
+          { choice: "一分不出", result: "善名-1" }
+        ]
+      },
+      {
+        id: 9,
+        title: "躲雨的人",
+        description: "暴雨將至，一群過路的商旅希望能在你的屋簷下歇腳。他們風塵僕僕，每一個人都顯得很疲憊。但你注意到他們披風的下擺帶著隱約血跡，而貨物裹著的遮布下隱隱有兵刃的輪廓……",
+        options: [
+          { choice: "逮捕他們", result: "權勢+1，俠名-1" },
+          { choice: "殺人越貨", result: "獲得 2 金幣" },
+          { choice: "友善接納", result: "俠名+1" }
+        ]
+      },
+      {
+        id: 10,
+        title: "行腳僧",
+        description: "一名裝扮古怪的行腳僧宣稱你與他敬拜的神有緣，並且想將一尊古老的神像贈予你……",
+        options: [
+          { choice: "收下神像", result: "靈視+1，惡名+1" },
+          { choice: "婉言謝絕", result: "獲得銀色秘氛" },
+          { choice: "大聲斥責", result: "善名+1，惡名-1" }
+        ]
+      },
+      {
+        id: 11,
+        title: "喝醉的同僚",
+        description: "一名朝堂上的同僚來到你家中赴宴，大概是因為喝了太多酒，他醉醺醺地向你大吐苦水，甚至開始口無遮攔地抱怨起蘇丹……",
+        options: [
+          { choice: "裝作無事發生", result: "獲得 3 金幣" },
+          { choice: "一起痛斥罪行", result: "俠名+1，權勢-1" },
+          { choice: "與他劃清界限", result: "俠名-1，權勢+1" },
+          { choice: "向蘇丹報告", result: "囚牢增加「口無遮攔的囚犯」" }
+        ]
+      },
+      {
+        id: 12,
+        title: "商隊投資",
+        description: "一名陌生的商人邀請你入股他們的駝隊，他們準備不久就出發，沿著海岸把東方的貨物運往遙遠的北方……",
+        options: [
+          { choice: "大力投資", result: "花費 20 金幣，耗時 7 天，根據檢定結果獲得道具和金幣" },
+          { choice: "堅定拒絕", result: "權勢-1，獲得 2 金幣" },
+          { choice: "提出質疑", result: "俠名+1" }
+        ]
+      },
+      {
+        id: 13,
+        title: "午夜美人",
+        description: "午夜時分，你聽見有人叩響你的房門。一個年輕貌美、衣妝魅惑的柔弱女子突然出現在你的門前，羞澀地提出想要與你共度良宵……",
+        options: [
+          { choice: "順水推舟", result: "靈視+1" },
+          { choice: "堅持自我", result: "獲得青銅秘氛" },
+          { choice: "道破來由", result: "善名+1，惡名-1" }
+        ]
+      },
+      {
+        id: 14,
+        title: "神秘的符號",
+        description: "你治下的農夫們憂心忡忡，因為最近家門附近被人畫上了很多神秘的符號……",
+        options: [
+          { choice: "這是神秘符文", result: "靈視+1" },
+          { choice: "這是小偷記號", result: "善名+1，俠名-1" },
+          { choice: "張貼廣告要收稅", result: "權勢+1，獲得 1 金幣" },
+          { choice: "別來煩我", result: "惡名+1，善名-1" }
+        ]
+      },
+      {
+        id: 15,
+        title: "騙子登門",
+        description: "一個衣著華貴的傢伙突然來到你門前，比劃著表示自己是流亡的異國王子，希望你能資助他回國……",
+        options: [
+          { choice: "揭穿他", result: "善名+1，俠名+1" },
+          { choice: "黑吃黑", result: "俠名+1，獲得 1 金幣" },
+          { choice: "利用他", result: "權勢+1，獲得 3 金幣" }
+        ]
+      },
+      {
+        id: 16,
+        title: "鄰居投訴",
+        description: "你的鄰居——一名學者——向你抱怨你家的宴會太吵了，影響了他的創作思路，讓他無法完成他那偉大的鴻篇巨作！",
+        options: [
+          { choice: "取消宴會", result: "權勢-1，3-5 天後獲得「啟蒙之書」（閱讀後智慧+1）" },
+          { choice: "請他搬家", result: "俠名+1" },
+          { choice: "置之不理", result: "權勢+1" },
+          { choice: "將他刺聾", result: "惡名+1，善名-1" }
+        ]
+      },
+      {
+        id: 17,
+        title: "蘇丹的金蘋果",
+        description: "蘇丹突發雅興，要你來評一下他後宮中最美的女性是誰……",
+        options: [
+          { choice: "是跟隨您最久的女人", result: "獲得青銅洞察" },
+          { choice: "是最新到手的女人", result: "獲得 3 金幣" },
+          { choice: "是您的下一個女人", result: "權勢+1" }
+        ]
+      },
+      {
+        id: 18,
+        title: "貿易路線",
+        description: "鄰國的使者來祈求蘇丹允許他們開設一條貿易路線，他們想要把蘇丹土地上的稻米和香料運到自己的國家……",
+        options: [
+          { choice: "要求他們原價支付", result: "權勢+1" },
+          { choice: "給他們優惠價格", result: "善名+1，權勢-1" },
+          { choice: "認真斡旋", result: "獲得銀色內幕" }
+        ]
+      },
+      {
+        id: 19,
+        title: "吉兆",
+        description: "有個貴族為蘇丹呈上了一隻奇獸標本：它有鹿的頭，豹的身體，以及雉雞的尾巴。蘇丹對奇獸頗感興趣，他問你該如何解讀。",
+        options: [
+          { choice: "這是欺騙", result: "俠名+1" },
+          { choice: "這是吉兆", result: "權勢+1" },
+          { choice: "這是凶兆", result: "靈視+1" }
+        ]
+      },
+      {
+        id: 20,
+        title: "兩個丈夫",
+        description: "某位放蕩的貴婦要求蘇丹裁定她的婚姻。她跟一位貴族結了婚，但這位丈夫對自己在床上的表現頗為自卑，於是竟偷偷叫兄弟來替自己完成丈夫的使命……",
+        options: [
+          { choice: "支持她的主張", result: "獲得隨機一件銀裝備" },
+          { choice: "反對她的主張", result: "獲得 3 金幣" },
+          { choice: "不如你們結婚吧", result: "權勢+1" }
+        ]
+      },
+      {
+        id: 21,
+        title: "奇異的機械",
+        description: "有位自稱是發明家的怪異男人求見蘇丹，呈上了一隻金屬做成的機械鳥。這鳥會報時，會飛，還會梳理自己的羽毛。他希望蘇丹用等重的黃金買下這隻鳥。",
+        options: [
+          { choice: "你竟然敢向蘇丹索要報酬？", result: "權勢+1，善名-1" },
+          { choice: "這份天賦值得上等重的黃金", result: "花費 30 金幣，獲得「黃金鳥」，可折斷任意奢靡卡" },
+          { choice: "我看不出這鳥對蘇丹有什麼用", result: "權勢-1" }
+        ]
+      },
+      {
+        id: 22,
+        title: "不敬之書",
+        description: "有人呈上了一本在鬧市中流行的小冊子，裡面講述了一個國王和故國公主的愛情傳奇故事……",
+        options: [
+          { choice: "這是對蘇丹的頌揚", result: "獲得 3 金幣" },
+          { choice: "這是對蘇丹的詆毀", result: "善名-1，權勢+1" },
+          { choice: "這是婦人的玩樂而已", result: "善名+1" }
+        ]
+      },
+      {
+        id: 23,
+        title: "河流的方向",
+        description: "有條流經兩個貴族領地的河流最近突然改道了，現在它從這位貴族家流過，卻幾乎不經過那位貴族……",
+        options: [
+          { choice: "應尊重河的意願", result: "權勢+1" },
+          { choice: "沒有河的人民太可憐了", result: "善名+1，權勢-1" },
+          { choice: "把一切交給刀刃吧", result: "獲得銅戰術" }
+        ]
+      },
+      {
+        id: 24,
+        title: "蘇丹的夢",
+        description: "蘇丹做了一個怪夢，讓他心神不寧。在夢中，蘇丹夢到一位貌美女子正佇立在懸崖上，不斷跳下摔碎……",
+        options: [
+          { choice: "是吉兆", result: "權勢+1" },
+          { choice: "是凶兆", result: "獲得 3 金幣" },
+          { choice: "您太為國操勞……", result: "靈視+1" }
+        ]
+      },
+      {
+        id: 25,
+        title: "苦水",
+        description: "最近王城中有幾處水井的水突然變苦了，很多人在抱怨，蘇丹詢問你的意見。",
+        options: [
+          { choice: "開掘新井", result: "獲得銀內幕" },
+          { choice: "城外供水", result: "獲得 3 金幣" },
+          { choice: "忍耐一下", result: "惡名+1" },
+          { choice: "調查甜水井", result: "俠名+1，權勢-1" }
+        ]
+      },
+      {
+        id: 26,
+        title: "諷刺的歌",
+        description: "附近的另一個氏族豢養的詩人這段時間總是在寫詩諷刺你，像蒼蠅似的揮之不去，不勝其煩。",
+        options: [
+          { choice: "隔空對罵", result: "權勢-1" },
+          { choice: "與之決鬥", result: "權勢+1，善名-1" },
+          { choice: "大加讚賞", result: "獲得「偉大的史詩」（閱讀後智慧&社交+2）" },
+          { choice: "求助蘇丹", result: "需消耗青銅及以下征服卡，否則權勢-1，獲得 3 張讒言" }
+        ]
+      },
+      {
+        id: 27,
+        title: "蛇鼠一窩",
+        description: "城門口起了爭執，經過詢問你得知這些旅人想要進城朝覲卻拿不出擔保，而衛兵們則咬死他們有可能是間諜……",
+        options: [
+          { choice: "我來擔保", result: "善名+1" },
+          { choice: "訛詐旅人", result: "權勢-1，獲得 5 金幣" },
+          { choice: "賄賂士兵", result: "俠名+1" },
+          { choice: "指認間諜", result: "權勢+2，善名-1" }
+        ]
+      },
+      {
+        id: 28,
+        title: "詭異的遊戲",
+        description: "街邊，一個神神叨叨的怪人攔住你，邀請你加入一個神秘的遊戲……",
+        options: [
+          { choice: "加入挑戰！", result: "（有後續劇情）" },
+          { choice: "將他趕走", result: "（事件結束）" },
+          { choice: "介紹給蘇丹", result: "（有後續劇情）" }
+        ]
+      },
+      {
+        id: 29,
+        title: "禁忌的畫冊",
+        description: "（特殊事件，需特定條件觸發）",
+        condition: "特殊事件，需特定條件觸發",
+        options: []
+      },
+      {
+        id: 30,
+        title: "懈怠的士兵",
+        description: "巡邏時發現有士兵懈怠職守……",
+        options: []
+      },
+      {
+        id: 31,
+        title: "著火的宅子",
+        description: "附近有宅子著火了……",
+        options: []
+      },
+      {
+        id: 32,
+        title: "詢問品級",
+        description: "有人詢問關於品級的問題……",
+        options: []
+      },
+      {
+        id: 33,
+        title: "分羊",
+        description: "需要裁定分羊的糾紛……",
+        options: []
+      },
+      {
+        id: 34,
+        title: "染血的賭約",
+        description: "涉及賭博的血腥事件……",
+        options: []
+      },
+      {
+        id: 35,
+        title: "商人之爭",
+        description: "兩個商人之間的糾紛需要你來裁決……",
+        options: []
+      },
+      {
+        id: 36,
+        title: "神的棲所",
+        description: "關於神聖場所的事件……",
+        options: []
+      },
+      {
+        id: 37,
+        title: "撤回的獻祭",
+        description: "關於獻祭的特殊事件……",
+        options: []
+      },
+      {
+        id: 38,
+        title: "你的心中棲有魔鬼",
+        description: "涉及魔鬼與信仰的事件……",
+        options: []
+      },
+      {
+        id: 39,
+        title: "寄養子之死",
+        description: "關於寄養子死亡的調查事件……",
+        options: []
+      }
+    ];
+
+    // DOM elements
+    const searchInput = document.getElementById('searchInput');
+    const clearBtn = document.getElementById('clearBtn');
+    const eventsContainer = document.getElementById('eventsContainer');
+    const visibleCount = document.getElementById('visibleCount');
+    const noResults = document.getElementById('noResults');
+    const tipsToggle = document.getElementById('tipsToggle');
+    const infoSection = document.getElementById('infoSection');
+
+    // Render all events
+    function renderEvents() {
+      eventsContainer.innerHTML = events.map(event => `
+        <div class="event-card" data-id="${event.id}">
+          <div class="event-header" onclick="toggleEvent(${event.id})">
+            <div class="event-title-wrap">
+              <span class="event-number">${event.id}</span>
+              <span class="event-title">${event.title}</span>
+            </div>
+            <span class="expand-icon">▼</span>
+          </div>
+          <div class="event-content">
+            <div class="event-inner">
+              ${event.condition ? `<div class="event-condition">⚠️ ${event.condition}</div>` : ''}
+              <div class="event-description">${event.description}</div>
+              ${event.options.length > 0 ? `
+                <table class="options-table">
+                  ${event.options.map(opt => `
+                    <tr class="option-row">
+                      <td>${opt.choice}</td>
+                      <td>${formatResult(opt.result)}</td>
+                    </tr>
+                  `).join('')}
+                </table>
+              ` : '<div style="color: var(--text-secondary); font-size: 0.9rem; text-align: center; padding: 12px;">詳細資料待補充</div>'}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Format result with badges
+    function formatResult(result) {
+      return result
+        .replace(/(權勢[+-]\d)/g, '<span class="result-badge badge-purple">$1</span>')
+        .replace(/(善名[+-]\d)/g, '<span class="result-badge badge-green">$1</span>')
+        .replace(/(惡名[+-]\d)/g, '<span class="result-badge badge-red">$1</span>')
+        .replace(/(俠名[+-]\d)/g, '<span class="result-badge badge-blue">$1</span>')
+        .replace(/(靈視[+-]\d)/g, '<span class="result-badge badge-purple">$1</span>')
+        .replace(/(虔信[+-]\d)/g, '<span class="result-badge badge-green">$1</span>')
+        .replace(/(獲得\s*\d+\s*金幣)/g, '<span class="result-badge badge-gold">$1</span>')
+        .replace(/(花費\s*\d+\s*金幣)/g, '<span class="result-badge badge-red">$1</span>')
+        .replace(/(妻子的不滿[+-]?\d?)/g, '<span class="result-badge badge-red">$1</span>')
+        .replace(/(梅姬激情[+-]\d)/g, '<span class="result-badge badge-green">$1</span>');
+    }
+
+    // Toggle event expansion
+    function toggleEvent(id) {
+      const card = document.querySelector(`.event-card[data-id="${id}"]`);
+      card.classList.toggle('expanded');
+    }
+
+    // Search functionality
+    function filterEvents(query) {
+      const normalizedQuery = query.toLowerCase().trim();
+      let visibleCounter = 0;
+
+      document.querySelectorAll('.event-card').forEach(card => {
+        const id = parseInt(card.dataset.id);
+        const event = events.find(e => e.id === id);
+
+        if (!normalizedQuery) {
+          card.classList.remove('hidden');
+          visibleCounter++;
+          return;
+        }
+
+        const searchText = [
+          event.title,
+          event.description,
+          event.condition || '',
+          ...event.options.map(o => o.choice + ' ' + o.result)
+        ].join(' ').toLowerCase();
+
+        if (searchText.includes(normalizedQuery)) {
+          card.classList.remove('hidden');
+          visibleCounter++;
+          // Auto expand when searching
+          if (normalizedQuery.length >= 2) {
+            card.classList.add('expanded');
+          }
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+
+      visibleCount.textContent = visibleCounter;
+      noResults.style.display = visibleCounter === 0 ? 'block' : 'none';
+    }
+
+    // Event listeners
+    searchInput.addEventListener('input', (e) => {
+      const value = e.target.value;
+      clearBtn.classList.toggle('visible', value.length > 0);
+      filterEvents(value);
+    });
+
+    clearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      clearBtn.classList.remove('visible');
+      filterEvents('');
+      document.querySelectorAll('.event-card').forEach(card => {
+        card.classList.remove('expanded');
+      });
+      searchInput.focus();
+    });
+
+    tipsToggle.addEventListener('click', () => {
+      const isHidden = infoSection.style.display === 'none';
+      infoSection.style.display = isHidden ? 'block' : 'none';
+      tipsToggle.querySelector('button').textContent = isHidden ? '隱藏遊戲機制說明' : '顯示遊戲機制說明';
+    });
+
+    // Initialize
+    renderEvents();
+  </script>
+</body>
+</html>
